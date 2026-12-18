@@ -2,20 +2,27 @@
 import { ViewTransitions } from "astro:transitions"
 
 interface Props {
-  title: string
-  description: string
+  title?: string
+  description?: string
   image?: string
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const siteOrigin = Astro.site ?? new URL("https://lynxsoft.be")
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin)
 
-const { title, description, image = "/open-graph.jpg" } = Astro.props
+const {
+  title = "Lynxsoft — Scientific Software & Pharmacometrics Consulting",
+  description = "Independent scientific software engineering, modeling & simulation tools, MIPD platforms, and open-source PK/PD ecosystems.",
+  image = "/lynxsoft-og.png",
+} = Astro.props
+
+const imageURL = new URL(image, canonicalURL)
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/astro.config.mjssvg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
 <link rel="preload" href="/fonts/atkinson-regular.woff" as="font" type="font/woff" crossorigin>
@@ -29,25 +36,27 @@ const { title, description, image = "/open-graph.jpg" } = Astro.props
 <meta name="title" content={title} />
 <meta name="description" content={description} />
 
-<!-- Open Graph / Facebook -->
+<!-- Open Graph / Facebook / LinkedIn -->
+<meta property="og:site_name" content="Lynxsoft" />
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:alt" content="Lynxsoft scientific software and pharmacometrics consulting" />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
 
 <!-- Sitemap -->
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <!-- RSS Feed -->
-<link rel="alternate" type="application/rss+xml" title={title} href={`${Astro.site}rss.xml`}/>
+<link rel="alternate" type="application/rss+xml" title={title} href={new URL("/rss.xml", siteOrigin)} />
 
 <!-- Global Scripts -->
 <script is:inline src="/js/theme.js"></script>
